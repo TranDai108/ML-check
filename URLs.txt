@@ -1,4 +1,3 @@
-# Replace these examples with your test URLs, one per line.
 https://www.mercadolibre.com.ar/altavoz-bluetooth-portatil-bang-olufsen-beosound-explore-i/up/MLAU3351689968
 https://articulo.mercadolibre.com.mx/MLM-5459046118-bang-olufsen-beosound-explore-altavoz-inalambrico-blueto-_JM
 https://www.mercadolibre.com.ar/altavoz-bluetooth-portatil-bo-beosound-explore-color-verde-ckes/p/MLA2059316627
