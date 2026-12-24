@@ -1,32 +1,34 @@
-# Experiment 3 — Google Translate retrieval route
+# Experiment 4 — Translated-page evidence inspection
 
-Purpose: compare direct page retrieval (control) with Google's public translated
-website hostname for the same Mercado Libre URLs.
+This version builds on the positive retrieval signal from Experiment 3.
+It inspects the translated HTML for:
+- canonical and final URLs
+- Schema.org Product JSON-LD
+- Offer availability values (InStock, OutOfStock, etc.)
+- product names and prices
+- explicit unavailable wording
+- purchase-related wording
+- whether the original URL identifier appears in the returned HTML
 
-No Mercado Libre account, token, paid proxy, CAPTCHA solving, or challenge
-bypass is used. The Translate route may fail or itself return a challenge.
-
-## Add to your existing private GitHub repository
-Upload:
-- diagnose_translate_route.py
+## Add to your private GitHub repository
+Upload these files:
+- check_translated_page_evidence.py
+- requirements.txt
 - URLs.txt
-- .github/workflows/test-translate-route.yml
+- .github/workflows/check-translated-page-evidence.yml
 
-Keep your existing workflows. This adds a separate workflow.
+Keep the other workflows and scripts.
 
 ## Run
-GitHub repository -> Actions -> Test Google Translate retrieval route -> Run workflow.
+Actions -> Check Mercado Libre translated-page evidence -> Run workflow.
+Download artifact `mercado-libre-status-evidence`.
 
-Download artifact:
-mercado-libre-translate-diagnostic
+## Interpret carefully
+- PURCHASE_SIGNAL_FOUND_REVIEW is a purchase-related signal, not proof checkout succeeds.
+- UNAVAILABLE_WORDING_FOUND_REVIEW is text evidence requiring review.
+- STRUCTURED_DATA_UNAVAILABLE_REVIEW is structured-data evidence requiring review.
+- REDIRECTED_TO_CATEGORY_NOT_LISTING means it did not verify the requested listing.
+- PAGE_RETURNED_STATUS_UNKNOWN means content loaded but status is unresolved.
+- This cannot prove the platform removed a listing because of a complaint.
 
-## Interpretation
-- MARKETPLACE_CONTENT_RETURNED: translated route returned marketplace-like content.
-  This is not by itself proof that the offer is purchasable.
-- PAGE_HAS_UNAVAILABLE_WORDING: explicit unavailable wording found; requires
-  manual review and corroboration.
-- ACCOUNT_VERIFICATION_REDIRECT / CHALLENGE_OR_CAPTCHA: route still blocked.
-- HTTP_403_FORBIDDEN / HTTP_404_NOT_FOUND / REQUEST_ERROR: route failed.
-- HTTP_200_CONTENT_UNCLASSIFIED: 200 response, but no reliable page classification.
-
-This is an experiment only. It does not establish that a complaint caused a removal.
+Translated pages may be cached, incomplete, or modified by translation. Validate important takedown outcomes against official complaint/moderation evidence.
