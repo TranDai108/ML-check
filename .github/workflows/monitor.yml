@@ -1,5 +1,5 @@
 
-name: ML Check - Mercado Libre Monitor
+name: ML Check - Google Translate Monitor
 
 run-name: ML Check ${{ inputs.job_id }}
 
@@ -12,7 +12,7 @@ on:
         type: string
 
       input_file:
-        description: "Path to the uploaded URL input file"
+        description: "Uploaded URL input file"
         required: true
         type: string
 
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   monitor:
-    name: Check Mercado Libre listings
+    name: Google Translate Listing Check
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
@@ -37,13 +37,19 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests beautifulsoup4
+          pip install beautifulsoup4
 
-      - name: Validate input file
+      - name: Validate job and input file
         env:
+          JOB_ID: ${{ inputs.job_id }}
           INPUT_FILE: ${{ inputs.input_file }}
         run: |
-          if [[ "$INPUT_FILE" != jobs/input/*.txt ]]; then
+          if [[ ! "$JOB_ID" =~ ^ml-[a-zA-Z0-9_-]{6,80}$ ]]; then
+            echo "Invalid job ID."
+            exit 1
+          fi
+
+          if [[ ! "$INPUT_FILE" =~ ^jobs/input/[a-zA-Z0-9_-]+\.txt$ ]]; then
             echo "Invalid input file path."
             exit 1
           fi
@@ -53,24 +59,21 @@ jobs:
             exit 1
           fi
 
-          echo "Input file found."
-          echo "Total URLs: $(grep -cve '^[[:space:]]*$' "$INPUT_FILE")"
+          echo "Job ID: $JOB_ID"
+          echo "Input file: $INPUT_FILE"
+          echo "URL count: $(grep -cve '^[[:space:]]*$' "$INPUT_FILE")"
 
-      - name: Run Mercado Libre checker
+      - name: Run Google Translate retrieval
         env:
           INPUT_FILE: ${{ inputs.input_file }}
         run: |
-          python check_ml.py \
-            --input "$INPUT_FILE" \
-            --output results.csv \
-            --timeout 25 \
-            --delay 2
+          python check_translated_page_evidence.py "$INPUT_FILE"
 
-      - name: Upload results CSV
+      - name: Upload translated-page evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ml-check-results-${{ inputs.job_id }}
-          path: results.csv
+          path: status_evidence.csv
           if-no-files-found: warn
           retention-days: 7
