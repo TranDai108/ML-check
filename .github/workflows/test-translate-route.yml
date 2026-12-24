@@ -1,0 +1,33 @@
+name: Test Google Translate retrieval route
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  translate-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run route diagnostic
+        run: python diagnose_translate_route.py
+
+      - name: Upload diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mercado-libre-translate-diagnostic
+          path: translate_diagnostic.csv
+          if-no-files-found: warn
+          retention-days: 7
