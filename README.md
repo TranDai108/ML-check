@@ -1,30 +1,32 @@
-# Mercado Libre Access Diagnostic (Experiment 2)
+# Experiment 3 — Google Translate retrieval route
 
-This experiment tests whether GitHub-hosted Ubuntu can reach public Mercado Libre
-marketplace homepages, the supplied listing URLs, and unauthenticated item API
-endpoints for IDs explicitly present as Item IDs in URLs.
+Purpose: compare direct page retrieval (control) with Google's public translated
+website hostname for the same Mercado Libre URLs.
 
-No Mercado Libre login, API token, proxy, CAPTCHA solving, or access-control
-bypass is used.
+No Mercado Libre account, token, paid proxy, CAPTCHA solving, or challenge
+bypass is used. The Translate route may fail or itself return a challenge.
 
-## Run locally
-Python 3.10+:
-    python diagnose_ml_access.py
+## Add to your existing private GitHub repository
+Upload:
+- diagnose_translate_route.py
+- URLs.txt
+- .github/workflows/test-translate-route.yml
 
-## Run on GitHub
-Commit this folder's files into the root of your private repository. The workflow
-appears under Actions as "Diagnose Mercado Libre access". Run it manually.
+Keep your existing workflows. This adds a separate workflow.
 
-## Interpret the CSV
-- ACCOUNT_VERIFICATION_REDIRECT: marketplace sent request to account verification.
-- CHALLENGE_OR_CAPTCHA: challenge page detected.
-- HTTP_403_FORBIDDEN / HTTP_401_UNAUTHORIZED: request not permitted.
-- HTTP_404_NOT_FOUND: endpoint/page returned not found; not conclusive takedown evidence.
-- HTTP_200_MARKETPLACE_HTML: marketplace HTML returned; still inspect page title/content.
-- HTTP_200_JSON: JSON endpoint returned; inspect the body in a follow-up diagnostic if needed.
-- REQUEST_ERROR: DNS, TLS, timeout, or other network error.
+## Run
+GitHub repository -> Actions -> Test Google Translate retrieval route -> Run workflow.
 
-This diagnostic is not an availability verdict and does not claim a listing was
-removed. A 200 response may still be a verification page or generic page. A 404
-may be stale, region-specific, or otherwise inconclusive. Enforcement outcome
-requires platform complaint/moderation evidence.
+Download artifact:
+mercado-libre-translate-diagnostic
+
+## Interpretation
+- MARKETPLACE_CONTENT_RETURNED: translated route returned marketplace-like content.
+  This is not by itself proof that the offer is purchasable.
+- PAGE_HAS_UNAVAILABLE_WORDING: explicit unavailable wording found; requires
+  manual review and corroboration.
+- ACCOUNT_VERIFICATION_REDIRECT / CHALLENGE_OR_CAPTCHA: route still blocked.
+- HTTP_403_FORBIDDEN / HTTP_404_NOT_FOUND / REQUEST_ERROR: route failed.
+- HTTP_200_CONTENT_UNCLASSIFIED: 200 response, but no reliable page classification.
+
+This is an experiment only. It does not establish that a complaint caused a removal.
