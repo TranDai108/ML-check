@@ -9,6 +9,9 @@ type View = 'new' | 'results';
 type JobInfo = { job_id: string; status: string; conclusion?: string | null; artifact_ready?: boolean; message?: string };
 type ResultRecord = Record<string, string>;
 type SignalKind = 'possible-removed' | 'active' | 'review';
+type ClassifiedRecord = ResultRecord & {
+  _kind: SignalKind;
+};
 const parseTextUrls = (text: string) => text.split(/\r?\n/).map(v => v.trim()).filter(v => v && !v.startsWith('#'));
 const isMlUrl = (value: unknown) => /mercadolibre|mercadolivre/i.test(String(value ?? ''));
 function parseFile(buffer: ArrayBuffer, name: string): string[] {
@@ -44,7 +47,15 @@ function App() {
   const [job,setJob] = useState<JobInfo|null>(null); const [records,setRecords] = useState<ResultRecord[]>([]); const [csvContent,setCsvContent] = useState('');
   const [dragging,setDragging] = useState(false); const [query,setQuery] = useState(''); const [signalFilter,setSignalFilter] = useState('all'); const [page,setPage] = useState(1);
   const fileRef = useRef<HTMLInputElement>(null); const urls = useMemo(() => [...new Set([...fileUrls,...parseTextUrls(pasted)])], [fileUrls,pasted]);
-  const classified = useMemo(() => records.map(r => ({...r,_kind:classify(r)})), [records]);
+  const classified = useMemo<ClassifiedRecord[]>(
+    () => records.map(
+      (r): ClassifiedRecord => ({
+        ...r,
+        _kind: classify(r),
+      })
+    ),
+  [records]
+  );
   const counts = useMemo(() => ({removed:classified.filter(r=>r._kind==='possible-removed').length,active:classified.filter(r=>r._kind==='active').length,review:classified.filter(r=>r._kind==='review').length}),[classified]);
   const filtered = useMemo(() => classified.filter(r => { const text=[r.Original_URL,r.Country,r.URL_Identifier,r.Page_Title,r.Product_Names,r.Verdict,r.Schema_Prices].join(' ').toLowerCase(); return (!query || text.includes(query.toLowerCase())) && (signalFilter==='all'||r._kind===signalFilter); }),[classified,query,signalFilter]);
   const pageSize=10; const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)); const visibleRows=filtered.slice((page-1)*pageSize,page*pageSize);
