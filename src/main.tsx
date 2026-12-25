@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { Activity, ArrowDown, ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, FileSpreadsheet, LoaderCircle, Search, ShieldCheck, Sparkles, Upload, X, Download, Filter, RefreshCw } from 'lucide-react';
-// @ts-expect-error Vite handles CSS imports; keep this source portable without changing project config.
 import './style.css';
 
 type View = 'new' | 'results';
