@@ -37,6 +37,13 @@ function classify(r: ResultRecord): SignalKind {
   if (verdict === 'UNAVAILABLE_WORDING_FOUND_REVIEW' || verdict === 'STRUCTURED_DATA_UNAVAILABLE_REVIEW' || verdict === 'HTTP_404_NOT_FOUND' || verdict === 'HTTP_GONE_SIGNAL' || /outofstock|soldout|discontinued/.test(availability)) return 'possible-removed';
   return 'review';
 }
+function normalizeResultRecord(record: ResultRecord): ResultRecord {
+  const normalized: ResultRecord = {};
+  for (const [key, value] of Object.entries(record)) {
+    normalized[key.replace(/^\uFEFF/, '')] = value;
+  }
+  return normalized;
+}
 const signalLabel = (k: SignalKind) => k === 'active' ? 'Likely active' : k === 'possible-removed' ? 'Possible unavailable' : 'Needs review';
 
 function shortUrl(value?: string) {
@@ -113,12 +120,13 @@ function App() {
   const [elapsedSeconds,setElapsedSeconds] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null); const urls = useMemo(() => [...new Set([...fileUrls,...parseTextUrls(pasted)])], [fileUrls,pasted]);
   const classified = useMemo<ClassifiedRecord[]>(
-    () => records.map(
-      (r): ClassifiedRecord => ({
-        ...r,
-        _kind: classify(r),
-      })
-    ),
+    () => records.map((r): ClassifiedRecord => {
+      const normalized = normalizeResultRecord(r);
+      return {
+        ...normalized,
+        _kind: classify(normalized),
+      };
+    }),
   [records]
   );
   const counts = useMemo(() => ({removed:classified.filter(r=>r._kind==='possible-removed').length,active:classified.filter(r=>r._kind==='active').length,review:classified.filter(r=>r._kind==='review').length}),[classified]);
