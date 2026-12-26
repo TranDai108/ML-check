@@ -98,6 +98,10 @@ npx wrangler deploy
 
 The app will be published at a `workers.dev` address. You can attach a custom domain later from the Cloudflare dashboard under **Workers & Pages → ml-check-groovy → Settings / Domains & Routes**.
 
+## Deploy the frontend on Vercel
+
+If the frontend is hosted on Vercel while the API remains on Cloudflare, keep `vercel.json` in the project root. Its rewrite proxies `/api/*` requests to `https://ml-check.tpdai108.workers.dev/api/*`, so the browser uses the Vercel origin and does not need cross-origin API access. If the Cloudflare Worker hostname changes, update the rewrite destination and redeploy Vercel. The Worker still needs its GitHub token and environment variables configured in Cloudflare.
+
 ## 5. Configure Worker variables
 
 The `wrangler.jsonc` file includes these defaults:
